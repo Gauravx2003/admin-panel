@@ -1,9 +1,9 @@
 import DataTable from '../components/common/DataTable';
-import StatusBadge from '../components/common/StatusBadge';
 import { useAdminData } from '../context/AdminDataContext';
+import { formatCurrency } from '../utils/formatters';
 
 const UsersPage = () => {
-  const { users, usersLoading, usersError, toggleUserStatus } = useAdminData();
+  const { users, usersLoading, usersError, toggleUserBlock } = useAdminData();
 
   return (
     <div className="space-y-6">
@@ -28,20 +28,38 @@ const UsersPage = () => {
         <DataTable
           columns={[
             { header: 'Name', accessor: 'name' },
-            { header: 'Email', accessor: 'email' },
             { header: 'Phone', accessor: 'phone' },
-            { header: 'Status', render: (user) => <StatusBadge status={user.status} /> },
+            { header: 'Joined', accessor: 'joinedAt' },
+            { header: 'Address', accessor: 'address' },
+            { header: 'Total Spend', render: (user) => formatCurrency(user.totalSpend) },
+            { header: 'Cancelled', render: (user) => <span className="text-rose-600">{user.cancelledOrders}</span> },
+            {
+              header: 'Status',
+              render: (user) => (
+                <span
+                  className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${user.status === 'active'
+                    ? 'bg-emerald-50 text-emerald-700'
+                    : 'bg-rose-50 text-rose-700'
+                    }`}
+                >
+                  {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+                </span>
+              ),
+            },
             {
               header: 'Actions',
               render: (user) => {
-                const nextStatus = user.status === 'active' ? 'blocked' : 'active';
+                const isBlocked = user.status === 'blocked';
                 return (
                   <div className="flex flex-wrap gap-2">
                     <button
-                      onClick={() => toggleUserStatus(user.id, nextStatus)}
-                      className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+                      onClick={() => toggleUserBlock(user.id, !isBlocked)}
+                      className={`rounded-lg border px-3 py-1 text-xs font-semibold transition ${isBlocked
+                        ? 'border-emerald-200 text-emerald-600 hover:bg-emerald-50'
+                        : 'border-rose-200 text-rose-600 hover:bg-rose-50'
+                        }`}
                     >
-                      {user.status === 'active' ? 'Block' : 'Unblock'}
+                      {isBlocked ? 'Unblock' : 'Block'}
                     </button>
                   </div>
                 );

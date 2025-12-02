@@ -6,8 +6,10 @@ export type OrderStatus = 'pending' | 'preparing' | 'delivered' | 'cancelled';
 export interface User {
   id: string;
   name: string;
-  email: string;
   phone: string;
+  joinedAt: string;
+  address: string;
+  totalSpend: number;
   status: UserStatus;
 }
 
@@ -15,8 +17,10 @@ export interface Chef {
   id: string;
   name: string;
   email: string;
+  joinedAt: string;
   totalOrders: number;
   earnings: number;
+  netEarnings: number;
   status: ChefStatus;
 }
 
@@ -30,6 +34,14 @@ export interface Order {
   items: Array<{ name: string; qty: number }>;
   address: string;
   notes?: string;
+  delivery_fee?: number;
+  tax?: number;
+  cancelled_by?: 'customer' | 'mom' | 'admin';
+  cancellation_reason?: string;
+  refund_status?: 'none' | 'pending_approval' | 'approved' | 'processed' | 'rejected';
+  penalty_amount?: number;
+  refund_amount?: number;
+  payment_status?: 'pending' | 'paid' | 'failed' | 'refunded';
 }
 
 export interface MenuItem {

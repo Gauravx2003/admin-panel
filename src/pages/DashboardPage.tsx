@@ -43,7 +43,7 @@ const DashboardPage = () => {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-1">
         <div className="space-y-4">
           <div>
             <h3 className="text-lg font-semibold text-slate-900">Recent Orders</h3>
@@ -67,17 +67,6 @@ const DashboardPage = () => {
               rowKey={(order) => order.id}
             />
           )}
-        </div>
-
-        <div className="space-y-4">
-          <div>
-            <h3 className="text-lg font-semibold text-slate-900">Activity</h3>
-            <p className="text-sm text-slate-500">High level view of platform health</p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-100 bg-white p-5 text-sm text-slate-600">
-            <p>Use the sidebar to drill into users, chefs, orders, menus, and earnings in more detail.</p>
-          </div>
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 import {
-  deriveEarnings,
+  fetchEarningsAnalytics,
   fetchCategoriesFromItems,
   fetchChefs,
   fetchDeliveredOrders,
@@ -12,8 +12,9 @@ import {
   setChefActive,
   setMenuActive,
   setUserActive,
- 
+  toggleUserBlock as toggleUserBlockApi,
 } from '../services/adminApi';
+import * as api from '../services/adminApi';
 import type {
   Category,
   Chef,
@@ -33,8 +34,8 @@ interface AdminDataContextValue {
   users: User[];
   usersLoading: boolean;
   usersError: string | null;
-  toggleUserStatus: (userId: string, nextStatus: User['status']) => Promise<void>;
-
+  toggleUserStatus: (userId: string, active: boolean) => Promise<void>;
+  toggleUserBlock: (userId: string, blocked: boolean) => Promise<void>;
   chefs: Chef[];
   chefsLoading: boolean;
   chefsError: string | null;
@@ -59,6 +60,12 @@ interface AdminDataContextValue {
 
   revenuePeriods: RevenueByPeriod[];
   revenueByChef: RevenueByChef[];
+  earningsAnalytics: {
+    totalRevenue: number;
+    totalDelivery: number;
+    totalTax: number;
+    netEarnings: number;
+  } | null;
   earningsLoading: boolean;
   earningsError: string | null;
 }
@@ -77,7 +84,7 @@ export const AdminDataProvider = ({ children }: { children: React.ReactNode }) =
   const [chefs, setChefs] = useState<Chef[]>([]);
   const [chefsLoading, setChefsLoading] = useState(false);
   const [chefsError, setChefsError] = useState<string | null>(null);
-  
+
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
@@ -93,105 +100,109 @@ export const AdminDataProvider = ({ children }: { children: React.ReactNode }) =
 
   const [revenuePeriods, setRevenuePeriods] = useState<RevenueByPeriod[]>([]);
   const [revenueByChef, setRevenueByChef] = useState<RevenueByChef[]>([]);
+  const [earningsAnalytics, setEarningsAnalytics] = useState<{
+    totalRevenue: number;
+    totalDelivery: number;
+    totalTax: number;
+    netEarnings: number;
+  } | null>(null);
   const [earningsLoading, setEarningsLoading] = useState(false);
   const [earningsError, setEarningsError] = useState<string | null>(null);
 
+  const loadDashboard = async () => {
+    try {
+      setStatsLoading(true);
+      setStatsError(null);
+      const { stats: loadedStats } = await fetchDashboard();
+      setStats(loadedStats);
+    } catch (error) {
+      setStatsError(error instanceof Error ? error.message : 'Failed to load dashboard');
+    } finally {
+      setStatsLoading(false);
+    }
+  };
+
+  const loadUsers = async () => {
+    try {
+      setUsersLoading(true);
+      setUsersError(null);
+      const loaded = await fetchUsers();
+      setUsers(loaded);
+    } catch (error) {
+      setUsersError(error instanceof Error ? error.message : 'Failed to load users');
+    } finally {
+      setUsersLoading(false);
+    }
+  };
+
+  const loadChefs = async () => {
+    try {
+      setChefsLoading(true);
+      setChefsError(null);
+      const loaded = await fetchChefs();
+      setChefs(loaded);
+    } catch (error) {
+      setChefsError(error instanceof Error ? error.message : 'Failed to load chefs');
+    } finally {
+      setChefsLoading(false);
+    }
+  };
+
+  const loadOrders = async () => {
+    try {
+      setOrdersLoading(true);
+      setOrdersError(null);
+      const loaded = await fetchOrders();
+      setOrders(loaded);
+    } catch (error) {
+      setOrdersError(error instanceof Error ? error.message : 'Failed to load orders');
+    } finally {
+      setOrdersLoading(false);
+    }
+  };
+
+  const loadMenus = async () => {
+    try {
+      setMenuLoading(true);
+      setMenuError(null);
+      const loaded = await fetchMenus();
+      setMenuItems(loaded);
+    } catch (error) {
+      setMenuError(error instanceof Error ? error.message : 'Failed to load menus');
+    } finally {
+      setMenuLoading(false);
+    }
+  };
+
+  const loadCategories = async () => {
+    try {
+      setCategoriesLoading(true);
+      setCategoriesError(null);
+      const loaded = await fetchCategoriesFromItems();
+      setCategories(loaded);
+    } catch (error) {
+      setCategoriesError(error instanceof Error ? error.message : 'Failed to load categories');
+    } finally {
+      setCategoriesLoading(false);
+    }
+  };
+
+  const loadEarnings = async () => {
+    try {
+      setEarningsLoading(true);
+      setEarningsError(null);
+      const analytics = await fetchEarningsAnalytics();
+      setRevenuePeriods(analytics.revenuePeriods);
+      setRevenueByChef(analytics.revenueByChef);
+      setEarningsAnalytics(analytics.summary);
+    } catch (error) {
+      setEarningsError(error instanceof Error ? error.message : 'Failed to load earnings');
+    } finally {
+      setEarningsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const loadDashboard = async () => {
-      try {
-        setStatsLoading(true);
-        setStatsError(null);
-        const { stats: loadedStats } = await fetchDashboard();
-        setStats(loadedStats);
-      } catch (error) {
-        setStatsError(error instanceof Error ? error.message : 'Failed to load dashboard');
-      } finally {
-        setStatsLoading(false);
-      }
-    };
-
-    const loadUsers = async () => {
-      try {
-        setUsersLoading(true);
-        setUsersError(null);
-        const loaded = await fetchUsers();
-        setUsers(loaded);
-      } catch (error) {
-        setUsersError(error instanceof Error ? error.message : 'Failed to load users');
-      } finally {
-        setUsersLoading(false);
-      }
-    };
-
-    const loadChefs = async () => {
-      try {
-        setChefsLoading(true);
-        setChefsError(null);
-        const loaded = await fetchChefs();
-        setChefs(loaded);
-      } catch (error) {
-        setChefsError(error instanceof Error ? error.message : 'Failed to load chefs');
-      } finally {
-        setChefsLoading(false);
-      }
-    };
-
-   
-
-    const loadOrders = async () => {
-      try {
-        setOrdersLoading(true);
-        setOrdersError(null);
-        const loaded = await fetchOrders();
-        setOrders(loaded);
-      } catch (error) {
-        setOrdersError(error instanceof Error ? error.message : 'Failed to load orders');
-      } finally {
-        setOrdersLoading(false);
-      }
-    };
-
-    const loadMenus = async () => {
-      try {
-        setMenuLoading(true);
-        setMenuError(null);
-        const loaded = await fetchMenus();
-        setMenuItems(loaded);
-      } catch (error) {
-        setMenuError(error instanceof Error ? error.message : 'Failed to load menus');
-      } finally {
-        setMenuLoading(false);
-      }
-    };
-
-    const loadCategories = async () => {
-      try {
-        setCategoriesLoading(true);
-        setCategoriesError(null);
-        const loaded = await fetchCategoriesFromItems();
-        setCategories(loaded);
-      } catch (error) {
-        setCategoriesError(error instanceof Error ? error.message : 'Failed to load categories');
-      } finally {
-        setCategoriesLoading(false);
-      }
-    };
-
-    const loadEarnings = async () => {
-      try {
-        setEarningsLoading(true);
-        setEarningsError(null);
-        const delivered = await fetchDeliveredOrders();
-        const { periods, byChef } = deriveEarnings(delivered);
-        setRevenuePeriods(periods);
-        setRevenueByChef(byChef);
-      } catch (error) {
-        setEarningsError(error instanceof Error ? error.message : 'Failed to load earnings');
-      } finally {
-        setEarningsLoading(false);
-      }
-    };
-
     void loadDashboard();
     void loadUsers();
     void loadChefs();
@@ -201,10 +212,25 @@ export const AdminDataProvider = ({ children }: { children: React.ReactNode }) =
     void loadEarnings();
   }, []);
 
-  const toggleUserStatus = async (userId: string, nextStatus: User['status']) => {
-    const active = nextStatus === 'active';
-    await setUserActive(userId, active);
-    setUsers((prev) => prev.map((user) => (user.id === userId ? { ...user, status: nextStatus } : user)));
+  const toggleUserStatus = async (userId: string, active: boolean) => {
+    try {
+      await setUserActive(userId, active);
+      await loadUsers();
+    } catch (err) {
+      console.error('Failed to toggle user status:', err);
+      setUsersError('Failed to update user status');
+    }
+  };
+
+  const toggleUserBlock = async (userId: string, blocked: boolean) => {
+    try {
+      await toggleUserBlockApi(userId, blocked);
+      await loadUsers();
+    } catch (err: any) {
+      console.error('Failed to toggle user block status:', err);
+      console.error('Error details:', err.response?.data || err.message);
+      setUsersError(`Failed to update user block status: ${err.response?.data?.message || err.message}`);
+    }
   };
 
   const toggleChefStatus = async (chefId: string, nextStatus: Chef['status']) => {
@@ -255,6 +281,7 @@ export const AdminDataProvider = ({ children }: { children: React.ReactNode }) =
         usersLoading,
         usersError,
         toggleUserStatus,
+        toggleUserBlock,
         chefs,
         chefsLoading,
         chefsError,
@@ -275,6 +302,7 @@ export const AdminDataProvider = ({ children }: { children: React.ReactNode }) =
         deleteCategoryLocal,
         revenuePeriods,
         revenueByChef,
+        earningsAnalytics,
         earningsLoading,
         earningsError,
       }}

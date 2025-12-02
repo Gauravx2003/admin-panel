@@ -7,9 +7,10 @@ const navItems = [
   { label: 'Users', to: '/users' },
   { label: 'Chefs', to: '/chefs' },
   { label: 'Orders', to: '/orders' },
+  { label: 'Cancelled Orders', to: '/cancelled-orders' },
   { label: 'Menu', to: '/menu' },
-  { label: 'Categories', to: '/categories' },
   { label: 'Earnings', to: '/earnings' },
+  { label: 'Settings', to: '/settings' },
 ];
 
 const Sidebar = () => {
@@ -29,8 +30,7 @@ const Sidebar = () => {
             key={item.to}
             to={item.to}
             className={({ isActive }) =>
-              `rounded-lg px-4 py-3 text-sm font-medium transition ${
-                isActive ? 'bg-primary-50 text-primary-600' : 'text-slate-600 hover:bg-slate-100'
+              `rounded-lg px-4 py-3 text-sm font-medium transition ${isActive ? 'bg-primary-50 text-primary-600' : 'text-slate-600 hover:bg-slate-100'
               }`
             }
           >
